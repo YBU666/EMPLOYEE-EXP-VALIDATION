@@ -1,0 +1,31 @@
+version: '3.8'
+
+# ── Lightweight dev stack (memory ledger, no Fabric) ─────────────────────────
+# Usage: docker-compose -f docker-compose.dev.yml up
+
+services:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    container_name: empl-backend-dev
+    environment:
+      - PORT=3001
+      - LEDGER_MODE=memory
+      - JWT_SECRET=dev-secret-change-in-prod
+      - CORS_ORIGIN=http://localhost:3000
+      - NODE_ENV=development
+    ports:
+      - "3001:3001"
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: Dockerfile
+    container_name: empl-frontend-dev
+    environment:
+      - REACT_APP_API_URL=http://localhost:3001/api
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
